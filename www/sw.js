@@ -1,11 +1,11 @@
 /* 어린이신문 뉴뉴 · 서비스워커 (PWA 오프라인 캐시)
- * - 설치할 때 앱 껍데기와 제3호 그림·만화를 미리 캐시한다.
+ * - 설치할 때 앱 껍데기와 오늘 호 그림·만화를 미리 캐시한다.
  * - data/issues.json 은 "네트워크 먼저(Network-first)"로 받아 매일 새 호가 바로 반영되게 한다.
  * - 그 밖의 같은 주소 GET 요청은 "캐시 먼저, 없으면 네트워크" 방식으로 응답한다.
  * - 외부 원문 링크(다른 도메인)는 건드리지 않는다.
  * - 기사를 새로 발행해 www 폴더를 바꿀 때는 CACHE_VERSION 을 올려 주면 옛 캐시가 지워진다.
  */
-var CACHE_VERSION = 'happya-kids-news-2026-12-22-v8-nyunyu';
+var CACHE_VERSION = 'happya-kids-news-2026-12-23';
 
 var PRECACHE_URLS = [
   './',
@@ -20,12 +20,12 @@ var PRECACHE_URLS = [
   './images/icon-maskable-512.png',
   './images/apple-touch-icon.png',
   './images/favicon-48.png',
-  './images/2026-12-22-science.png',
-  './images/2026-12-22-culture.png',
-  './images/2026-12-22-society.png',
-  './images/2026-12-22-economy.png',
-  './images/2026-12-22-comic.png',
-  './images/2026-12-22-book.png'
+  './images/2026-12-23-science.png',
+  './images/2026-12-23-culture.png',
+  './images/2026-12-23-society.png',
+  './images/2026-12-23-economy.png',
+  './images/2026-12-23-comic.png',
+  './images/2026-12-23-book.png'
 ];
 
 self.addEventListener('install', function (event) {
