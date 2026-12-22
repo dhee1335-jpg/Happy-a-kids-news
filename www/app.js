@@ -102,36 +102,14 @@
       '</header>';
   }
 
+  /* 그림 설명(캡션)·그림 크레딧 문구는 화면에 표시하지 않는다.
+     그림의 설명은 접근성을 위해 <img alt="..."> 속성에만 남겨 둔다. */
   function renderPlaceholder(mark, label, caption) {
     return '' +
       '<div class="placeholder-art" role="img" aria-label="' + esc(caption) + '">' +
         '<span class="ph-mark" aria-hidden="true">' + esc(mark || '신') + '</span>' +
         '<span class="ph-text">' + esc(label) + '</span>' +
-      '</div>' +
-      '<figcaption><span class="caption-text">' + esc(caption) + '</span></figcaption>';
-  }
-
-  /* 사진 캡션 아래 작은 출처·라이선스 표기: 사진: {작가/기관} ({라이선스}) / 블록게임풍 일러스트는 그림: ... */
-  function renderPhotoCredit(item) {
-    if (!item || !item.imageCredit) return '';
-    var isIllust = /^AI/.test(item.imageCredit);
-    var html = '<span class="credit">' + (isIllust ? '그림: ' : '사진: ');
-    if (item.imageSourceUrl) {
-      html += '<a href="' + esc(item.imageSourceUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(item.imageCredit) + '</a>';
-    } else {
-      html += esc(item.imageCredit);
-    }
-    if (item.imageLicense) {
-      html += ' (';
-      if (item.imageLicenseUrl) {
-        html += '<a href="' + esc(item.imageLicenseUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(item.imageLicense) + '</a>';
-      } else {
-        html += esc(item.imageLicense);
-      }
-      html += ')';
-    }
-    html += '</span>';
-    return html;
+      '</div>';
   }
 
   /* 원문 기사 링크: 그림·제목·버튼을 누르면 원문 기사를 새 창으로 연다. */
@@ -160,14 +138,11 @@
         '</figure>';
     }
     var img = '<img src="' + esc(resolveAssetUrl(article.image)) + '" alt="' + esc(article.imageAlt) + '" loading="lazy" decoding="async">';
+    var figSource = renderFigureSourceLink(article);
     return '' +
       '<figure class="article-figure">' +
         renderFigureLink(article, img, '원문 기사 보기') +
-        '<figcaption>' +
-          '<span class="caption-text">' + esc(article.imageAlt) + '</span>' +
-          renderPhotoCredit(article) +
-          renderFigureSourceLink(article) +
-        '</figcaption>' +
+        (figSource ? '<figcaption>' + figSource + '</figcaption>' : '') +
       '</figure>';
   }
 
@@ -296,7 +271,6 @@
     } else {
       figure = '<figure class="comic-figure">' +
         '<img src="' + esc(resolveAssetUrl(comic.image)) + '" alt="' + esc(comic.imageAlt) + '" loading="lazy" decoding="async">' +
-        '<figcaption>' + esc(comic.imageCredit) + '</figcaption>' +
         '</figure>';
     }
 
@@ -332,13 +306,10 @@
         '</figure>';
     } else {
       var bookImg = '<img src="' + esc(resolveAssetUrl(book.image)) + '" alt="' + esc(book.imageAlt) + '" loading="lazy" decoding="async">';
+      var bookFigSource = renderFigureSourceLink(book);
       figure = '<figure class="book-figure">' +
         renderFigureLink(book, bookImg, '원문 기사 보기') +
-        '<figcaption>' +
-          '<span class="caption-text">' + esc(book.imageAlt) + '</span>' +
-          renderPhotoCredit(book) +
-          renderFigureSourceLink(book) +
-        '</figcaption>' +
+        (bookFigSource ? '<figcaption>' + bookFigSource + '</figcaption>' : '') +
         '</figure>';
     }
     var chips = (book.metaLines || []).map(function (line) {

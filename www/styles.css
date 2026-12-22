@@ -531,32 +531,12 @@ button {
   box-shadow: 0 5px 16px rgba(94, 62, 18, 0.1);
 }
 
+/* 그림 아래에는 '원문 기사 보기 · 출처' 링크만 남긴다(그림 설명·크레딧 문구는 표시하지 않음). */
 .article-figure figcaption {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  margin-top: 7px;
-  font-size: 0.76rem;
+  margin-top: 8px;
   line-height: 1.55;
-  color: var(--muted);
-}
-
-.article-figure .credit {
-  font-weight: 800;
-  color: var(--sec);
-}
-
-.article-figure .credit a,
-.book-figure .credit a {
-  color: inherit;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 2px;
-}
-
-.article-figure .credit a:hover,
-.book-figure .credit a:hover {
-  filter: brightness(0.85);
 }
 
 /* 지난 호 요약 플레이스홀더 */
@@ -1015,14 +995,6 @@ button {
   box-shadow: 0 5px 16px rgba(94, 62, 18, 0.1);
 }
 
-.comic-figure figcaption {
-  margin-top: 7px;
-  font-size: 0.76rem;
-  font-weight: 800;
-  color: var(--comic);
-  line-height: 1.5;
-}
-
 .comic-panels {
   list-style: none;
   display: grid;
@@ -1124,16 +1096,8 @@ button {
 .book-figure figcaption {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  margin-top: 7px;
-  font-size: 0.76rem;
+  margin-top: 8px;
   line-height: 1.55;
-  color: var(--muted);
-}
-
-.book-figure .credit {
-  font-weight: 800;
-  color: var(--book);
 }
 
 .book-name {
@@ -1574,7 +1538,7 @@ button {
   display: inline-flex;
   align-items: center;
   align-self: flex-start;
-  margin-top: 5px;
+  margin-top: 0;
   padding: 7px 13px;
   border-radius: 999px;
   background: var(--sec-tint, #F3F3F3);
