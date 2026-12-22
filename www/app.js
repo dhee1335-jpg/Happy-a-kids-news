@@ -1,5 +1,5 @@
 /* ==========================================================================
-   해피에이 어린이신문 · app.js
+   어린이신문 뉴뉴 · app.js
    - GitHub Pages 의 최신 data/issues.json 을 먼저 불러오고, 실패하면 내장 data/issues.json 으로
      넘어가 오늘의 신문 / 지난 호 아카이브를 그린다.
    - 홈은 카드형 목록(썸네일 그림 + 분야 배지 + 제목 + 한 줄 요약), 카드를 누르면 해시 주소와 함께
@@ -24,7 +24,7 @@
   };
 
   var FONT_STORAGE_KEY = 'happya.kidsnews.fontSize';
-  var DEFAULT_TITLE = '해피에이 어린이신문';
+  var DEFAULT_TITLE = '어린이신문 뉴뉴';
 
   /* 데이터 위치
      - 매일 아침 GitHub Pages 에 새 호가 올라오므로, 앱은 먼저 온라인(GitHub Pages)의 최신 호를 읽는다.
@@ -67,6 +67,10 @@
     lastRenderedHash: null,
     loaded: false
   };
+
+  function appTitle() {
+    return (state.meta && state.meta.appName) || DEFAULT_TITLE;
+  }
 
   /* ---------- 글자 크기 ---------- */
 
@@ -778,7 +782,7 @@
       var issue = resolveIssue(route.issueId);
       var item = findItem(issue, route.item.type, route.item.index);
       host.innerHTML = renderDetail(issue, item, route.tab);
-      document.title = item.title + ' · ' + DEFAULT_TITLE;
+      document.title = item.title + ' · ' + appTitle();
     } else {
       var listIssue = isArchive ? (resolveIssue(route.issueId) || latestIssue()) : latestIssue();
       if (isArchive) {
@@ -786,7 +790,7 @@
         renderSwitcher();
       }
       host.innerHTML = renderIssueHome(listIssue, isArchive ? 'archive' : 'today');
-      document.title = DEFAULT_TITLE;
+      document.title = appTitle();
     }
 
     if (route.name === 'detail') {
@@ -1082,7 +1086,7 @@
       })
       .catch(function (remoteErr) {
         if (window.console && console.warn) {
-          console.warn('[해피에이 어린이신문] 온라인 최신 호를 불러오지 못해 내장 신문을 보여 줘요:', remoteErr);
+          console.warn('[어린이신문 뉴뉴] 온라인 최신 호를 불러오지 못해 내장 신문을 보여 줘요:', remoteErr);
         }
         /* 2순위: 오프라인·타임아웃 시 앱에 내장된 data/issues.json 으로 자동 전환 */
         return fetchIssuesJson(LOCAL_DATA_URL, 'no-cache', LOCAL_TIMEOUT_MS)
@@ -1091,7 +1095,7 @@
           });
       })
       .catch(function (err) {
-        if (window.console && console.error) console.error('[해피에이 어린이신문] 데이터 오류:', err);
+        if (window.console && console.error) console.error('[어린이신문 뉴뉴] 데이터 오류:', err);
         showError();
       });
   }
@@ -1126,7 +1130,7 @@
     if (!secure) return;
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('sw.js').catch(function (err) {
-        if (window.console && console.warn) console.warn('[해피에이 어린이신문] 서비스워커를 등록하지 못했어요:', err);
+        if (window.console && console.warn) console.warn('[어린이신문 뉴뉴] 서비스워커를 등록하지 못했어요:', err);
       });
     });
   }

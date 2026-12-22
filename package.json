@@ -2,7 +2,7 @@
   "name": "happya-kids-news",
   "version": "1.0.0",
   "private": true,
-  "description": "해피에이 어린이신문 — 매일 아침 초등 3~5학년 눈높이로 과학·문화·사회·경제 소식을 전하는 어린이 신문 (PWA + Capacitor Android)",
+  "description": "어린이신문 뉴뉴 — 매일 아침 초등 3~5학년 눈높이로 과학·문화·사회·경제 소식을 전하는 어린이 신문 (PWA + Capacitor Android)",
   "license": "UNLICENSED",
   "engines": {
     "node": ">=24.0.0"

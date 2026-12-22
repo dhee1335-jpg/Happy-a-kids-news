@@ -1,7 +1,7 @@
 {
-  "name": "해피에이 어린이신문",
-  "short_name": "해피에이",
-  "description": "매일 아침 초등 3~5학년 눈높이로 과학·문화·사회·경제 소식을 전하는 어린이 신문",
+  "name": "어린이신문 뉴뉴",
+  "short_name": "뉴뉴",
+  "description": "매일 아침 초등 3~5학년 눈높이로 과학·문화·사회·경제 소식을 전하는 어린이신문 뉴뉴",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./index.html",
