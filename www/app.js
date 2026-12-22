@@ -1,6 +1,7 @@
 /* ==========================================================================
    해피에이 어린이신문 · app.js
-   - data/issues.json 을 불러와 오늘의 신문 / 지난 호 아카이브를 그린다.
+   - GitHub Pages 의 최신 data/issues.json 을 먼저 불러오고, 실패하면 내장 data/issues.json 으로
+     넘어가 오늘의 신문 / 지난 호 아카이브를 그린다.
    - 탭 전환 · 퀴즈 정답 토글 · 글자 크기(보통/크게, localStorage 저장)를 처리한다.
    ========================================================================== */
 (function () {
@@ -14,7 +15,16 @@
   };
 
   var FONT_STORAGE_KEY = 'happya.kidsnews.fontSize';
-  var DATA_URL = 'data/issues.json';
+
+  /* 데이터 위치
+     - 매일 아침 GitHub Pages 에 새 호가 올라오므로, 앱은 먼저 온라인(GitHub Pages)의 최신 호를 읽는다.
+     - 네트워크가 없거나 5초 안에 응답이 없으면 앱에 내장된 data/issues.json 으로 넘어간다. */
+  var REMOTE_BASE = 'https://dhee1335-jpg.github.io/Happy-a-kids-news/';
+  var REMOTE_DATA_URL = REMOTE_BASE + 'data/issues.json';
+  var LOCAL_DATA_URL = 'data/issues.json';
+  var REMOTE_TIMEOUT_MS = 5000;
+  var LOCAL_TIMEOUT_MS = 8000;
+  var assetBase = '';
 
   var ESC_MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
   function esc(value) {
@@ -25,6 +35,16 @@
 
   function $(id) {
     return document.getElementById(id);
+  }
+
+  /* 이미지 경로가 http(s) 주소면 그대로 두고, 상대 경로(images/...)면
+     지금 보고 있는 데이터의 기준 주소(원격이면 GitHub Pages, 내장이면 현재 앱)를 붙인다. */
+  function resolveAssetUrl(path) {
+    if (!path) return path;
+    var value = String(path);
+    if (/^(?:https?:)?\/\//i.test(value) || /^(?:data|blob):/i.test(value)) return value;
+    if (!assetBase) return value;
+    return assetBase + value.replace(/^(?:\.\/|\/)+/, '');
   }
 
   var state = {
@@ -139,7 +159,7 @@
         renderPlaceholder(article.mark || s.mark, '지난 호 요약', '지난 호 요약 카드 · 원문 사진은 넣지 않았어요.') +
         '</figure>';
     }
-    var img = '<img src="' + esc(article.image) + '" alt="' + esc(article.imageAlt) + '" loading="lazy" decoding="async">';
+    var img = '<img src="' + esc(resolveAssetUrl(article.image)) + '" alt="' + esc(article.imageAlt) + '" loading="lazy" decoding="async">';
     return '' +
       '<figure class="article-figure">' +
         renderFigureLink(article, img, '원문 기사 보기') +
@@ -275,7 +295,7 @@
         '</figure>';
     } else {
       figure = '<figure class="comic-figure">' +
-        '<img src="' + esc(comic.image) + '" alt="' + esc(comic.imageAlt) + '" loading="lazy" decoding="async">' +
+        '<img src="' + esc(resolveAssetUrl(comic.image)) + '" alt="' + esc(comic.imageAlt) + '" loading="lazy" decoding="async">' +
         '<figcaption>' + esc(comic.imageCredit) + '</figcaption>' +
         '</figure>';
     }
@@ -311,7 +331,7 @@
         renderPlaceholder('책', '지난 호 책 소개', '지난 호 책 소개 카드예요. 원문 표지는 넣지 않았어요.') +
         '</figure>';
     } else {
-      var bookImg = '<img src="' + esc(book.image) + '" alt="' + esc(book.imageAlt) + '" loading="lazy" decoding="async">';
+      var bookImg = '<img src="' + esc(resolveAssetUrl(book.image)) + '" alt="' + esc(book.imageAlt) + '" loading="lazy" decoding="async">';
       figure = '<figure class="book-figure">' +
         renderFigureLink(book, bookImg, '원문 기사 보기') +
         '<figcaption>' +
@@ -509,12 +529,51 @@
       '</div>';
   }
 
-  function loadAndRender() {
-    var host = $('todayIssue');
-    if (host) {
-      host.innerHTML = '<div class="state-card" aria-live="polite"><span class="state-emoji" aria-hidden="true">📰</span>신문을 펼치는 중이에요…</div>';
+  /* 타임아웃이 있는 fetch (오프라인·느린 네트워크에서 5초 넘게 멈춰 있지 않도록) */
+  function fetchWithTimeout(url, options, timeoutMs) {
+    options = options || {};
+    if (typeof window.AbortController === 'function') {
+      var controller = new window.AbortController();
+      var timer = window.setTimeout(function () { controller.abort(); }, timeoutMs);
+      var opts = {};
+      for (var key in options) {
+        if (Object.prototype.hasOwnProperty.call(options, key)) opts[key] = options[key];
+      }
+      opts.signal = controller.signal;
+      return window.fetch(url, opts).then(function (res) {
+        window.clearTimeout(timer);
+        return res;
+      }, function (err) {
+        window.clearTimeout(timer);
+        throw err;
+      });
     }
-    return window.fetch(DATA_URL, { cache: 'no-cache' })
+    /* 아주 오래된 웹뷰: AbortController 없이 타임아웃만 적용 */
+    return new Promise(function (resolve, reject) {
+      var settled = false;
+      var fallbackTimer = window.setTimeout(function () {
+        if (settled) return;
+        settled = true;
+        reject(new Error('timeout'));
+      }, timeoutMs);
+      window.fetch(url, options).then(function (res) {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(fallbackTimer);
+        resolve(res);
+      }, function (err) {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(fallbackTimer);
+        reject(err);
+      });
+    });
+  }
+
+  /* 신문 데이터 JSON 받기: 캐시 버스팅(?_t=) + 지정한 캐시 모드 + 타임아웃 */
+  function fetchIssuesJson(url, cacheMode, timeoutMs) {
+    var busted = url + (url.indexOf('?') === -1 ? '?' : '&') + '_t=' + Date.now();
+    return fetchWithTimeout(busted, { cache: cacheMode }, timeoutMs)
       .then(function (res) {
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return res.json();
@@ -523,26 +582,55 @@
         if (!data || !Array.isArray(data.issues) || !data.issues.length) {
           throw new Error('신문 데이터가 비어 있어요.');
         }
-        state.meta = data.meta || {};
-        state.issues = data.issues;
-        state.archiveId = null;
-        state.archiveRendered = false;
+        return data;
+      });
+  }
 
-        var latest = data.issues.filter(function (i) { return i.id === state.meta.latestIssueId; })[0] || data.issues[0];
-        if (host) host.innerHTML = renderIssue(latest, 'today');
+  function applyIssuesData(data, base) {
+    assetBase = base;
+    state.meta = data.meta || {};
+    state.issues = data.issues;
+    state.archiveId = null;
+    state.archiveRendered = false;
 
-        var params = new URLSearchParams(window.location.search);
-        var wantsArchive = params.get('view') === 'archive' || window.location.hash === '#archive';
-        selectTab(wantsArchive ? 'archive' : 'today', false, false);
+    var host = $('todayIssue');
+    var latest = state.issues.filter(function (i) { return i.id === state.meta.latestIssueId; })[0] || state.issues[0];
+    if (host) host.innerHTML = renderIssue(latest, 'today');
 
-        var archiveIssueHost = $('archiveIssue');
-        if (archiveIssueHost && !wantsArchive) {
-          archiveIssueHost.innerHTML = '';
+    var params = new URLSearchParams(window.location.search);
+    var wantsArchive = params.get('view') === 'archive' || window.location.hash === '#archive';
+    selectTab(wantsArchive ? 'archive' : 'today', false, false);
+
+    var archiveIssueHost = $('archiveIssue');
+    if (archiveIssueHost && !wantsArchive) {
+      archiveIssueHost.innerHTML = '';
+    }
+    if (!wantsArchive) {
+      state.archiveRendered = false;
+      state.archiveId = null;
+    }
+  }
+
+  function loadAndRender() {
+    var host = $('todayIssue');
+    if (host) {
+      host.innerHTML = '<div class="state-card" aria-live="polite"><span class="state-emoji" aria-hidden="true">📰</span>신문을 펼치는 중이에요…</div>';
+    }
+
+    /* 1순위: GitHub Pages 의 온라인 최신 호 (no-store + 캐시 버스팅, 5초 타임아웃) */
+    return fetchIssuesJson(REMOTE_DATA_URL, 'no-store', REMOTE_TIMEOUT_MS)
+      .then(function (data) {
+        applyIssuesData(data, REMOTE_BASE);
+      })
+      .catch(function (remoteErr) {
+        if (window.console && console.warn) {
+          console.warn('[해피에이 어린이신문] 온라인 최신 호를 불러오지 못해 내장 신문을 보여 줘요:', remoteErr);
         }
-        if (!wantsArchive) {
-          state.archiveRendered = false;
-          state.archiveId = null;
-        }
+        /* 2순위: 오프라인·타임아웃 시 앱에 내장된 data/issues.json 으로 자동 전환 */
+        return fetchIssuesJson(LOCAL_DATA_URL, 'no-cache', LOCAL_TIMEOUT_MS)
+          .then(function (data) {
+            applyIssuesData(data, '');
+          });
       })
       .catch(function (err) {
         if (window.console && console.error) console.error('[해피에이 어린이신문] 데이터 오류:', err);
