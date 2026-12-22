@@ -166,11 +166,23 @@
 
   /* ---------- 상세 화면 조각 (기존 풍성한 콘텐츠 그대로) ---------- */
 
-  function renderBanner(issue) {
+  /* 호별 주제 제목: ' · ' 로 나뉜 두 꼭지를 주제 상자에서 두 줄로 또렷하게 보여 준다. */
+  function renderIssueTagline(tagline) {
+    var parts = String(tagline || '').split(' · ').filter(function (p) { return p; });
+    if (!parts.length) return '';
+    var inner = esc(parts[0]);
+    for (var i = 1; i < parts.length; i++) {
+      inner += '<span class="tagline-part"><span class="tagline-dot" aria-hidden="true">·</span>' + esc(parts[i]) + '</span>';
+    }
+    return '<p class="issue-tagline">' + inner + '</p>';
+  }
+
+  function renderBanner(issue, ctx) {
     var indexItems = issue.articles.map(function (a) {
       var s = SECTION_STYLE[a.section] || { color: '#888' };
       return '<li style="--sec:' + s.color + '"><span class="dot" aria-hidden="true"></span>' + esc(a.section) + '</li>';
     }).join('');
+    var topicLabel = ctx === 'archive' ? '이 호의 주제' : '오늘의 주제';
 
     return '' +
       '<header class="issue-banner">' +
@@ -179,7 +191,10 @@
           '<span class="issue-date">' + esc(issue.date) + '</span>' +
           (issue.isSummaryOnly ? '<span class="summary-chip">지난 호 요약</span>' : '') +
         '</div>' +
-        '<p class="issue-tagline">' + esc(issue.tagline) + '</p>' +
+        '<div class="issue-topic">' +
+          '<span class="issue-topic-label"><span class="topic-spark" aria-hidden="true">✦</span>' + topicLabel + '</span>' +
+          renderIssueTagline(issue.tagline) +
+        '</div>' +
         '<ul class="issue-index" aria-label="이 호의 기사 분야">' + indexItems + '</ul>' +
       '</header>';
   }
@@ -542,7 +557,7 @@
     var isArchive = ctx === 'archive';
     return '' +
       '<div class="issue issue--home" data-issue-id="' + esc(issue.id) + '">' +
-        renderBanner(issue) +
+        renderBanner(issue, ctx) +
         '<h2 class="home-head"><span class="hh-ic" aria-hidden="true">📰</span>' + (isArchive ? '이 호의 기사' : '오늘의 기사') +
           '<span class="hh-count">' + (issue.articles ? issue.articles.length : 0) + '개</span></h2>' +
         '<div class="card-list">' + articleCards + '</div>' +
@@ -726,6 +741,7 @@
       return '<button type="button" class="issue-pick" data-issue-id="' + esc(issue.id) + '" aria-pressed="' + String(pressed) + '">' +
         '<span class="pick-label">' + esc(issue.label) + '</span>' +
         '<span class="pick-date">' + esc(issue.shortDate) + '</span>' +
+        '<span class="pick-topic">' + esc(issue.tagline) + '</span>' +
         '<span class="pick-dots" aria-hidden="true">' + dots + '</span>' +
         (issue.isSummaryOnly ? '<span class="pick-badge">요약</span>' : '') +
         '</button>';
