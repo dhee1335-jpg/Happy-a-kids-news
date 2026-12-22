@@ -1,0 +1,150 @@
+# 해피에이 어린이신문 · Android 자동 빌드 (Capacitor 9)
+# ---------------------------------------------------------------------------
+# 저장소 최상위(루트)에 package.json · capacitor.config.json · www/ · .github/ 가 오도록
+# happy-a-newspaper-app 폴더의 "안쪽 내용"을 그대로 올리면 이 워크플로가 자동으로 돌아갑니다.
+#
+#   · 테스트용 APK  → dist/happya-kidsnews-debug.apk   (폰에 바로 설치해 볼 수 있음)
+#   · 출시용 AAB    → dist/happya-kidsnews-release.aab (플레이 콘솔에 업로드)
+#
+# 출시용 AAB를 플레이 콘솔에 올리려면 "업로드 키"로 서명해야 합니다.
+# 저장소 Settings → Secrets and variables → Actions 에 아래 4개를 넣어 주세요.
+#   ANDROID_KEYSTORE_BASE64   : keytool로 만든 upload-keystore.jks 파일을 base64로 인코딩한 문자열
+#   ANDROID_KEYSTORE_PASSWORD : 키스토어 비밀번호
+#   ANDROID_KEY_ALIAS         : 키 별칭 (예: upload)
+#   ANDROID_KEY_PASSWORD      : 키 비밀번호
+# 자세한 만드는 법은 PLAYSTORE_LAUNCH_GUIDE.md 의 "업로드 키 설정"을 보세요.
+# ---------------------------------------------------------------------------
+name: Build Android App (AAB · APK)
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "www/**"
+      - "package.json"
+      - "capacitor.config.json"
+      - ".github/workflows/build-android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+    steps:
+      - name: 1) 소스 받기
+        uses: actions/checkout@v4
+
+      - name: 2) Node.js 24 설치 (Capacitor 9는 Node 24 이상 필요)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: 3) Java 21 설치 (Android Gradle 빌드용)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: 4) Gradle 캐시 설정 (두 번째 빌드부터 빨라짐)
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: 5) npm 패키지 설치 (Capacitor)
+        run: npm install --no-audit --no-fund
+
+      - name: 6) Android 프로젝트 만들기 · www 최신 내용 동기화
+        run: |
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: 7) 런처 아이콘 적용 (android-assets/res → 생성된 Android 프로젝트)
+        run: |
+          if [ -d android-assets/res ]; then
+            cp -r android-assets/res/. android/app/src/main/res/
+            echo "런처 아이콘을 android-assets/res 에서 android/app/src/main/res 로 복사했어요."
+          else
+            echo "android-assets/res 가 없어 기본 아이콘을 사용합니다."
+          fi
+
+      - name: 8) package.json의 happya.androidVersionCode / Name 을 빌드에 반영
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, re
+
+          pkg = json.loads(pathlib.Path("package.json").read_text(encoding="utf-8"))
+          ver = pkg.get("happya", {})
+          code = int(ver.get("androidVersionCode", 1))
+          name = str(ver.get("androidVersionName", pkg.get("version", "1.0.0")))
+
+          gradle_file = pathlib.Path("android/app/build.gradle")
+          text = gradle_file.read_text(encoding="utf-8")
+          text, n1 = re.subn(r"versionCode\s+\d+", "versionCode %d" % code, text, count=1)
+          text, n2 = re.subn(r'versionName\s+"[^"]*"', 'versionName "%s"' % name, text, count=1)
+          gradle_file.write_text(text, encoding="utf-8")
+          print("versionCode=%d (changed=%d), versionName=%s (changed=%d)" % (code, n1, name, n2))
+          if n1 == 0 or n2 == 0:
+              raise SystemExit("android/app/build.gradle 에서 versionCode/versionName 을 찾지 못했어요.")
+          PY
+
+      - name: 9) 테스트용 APK · 출시용 AAB 빌드
+        run: |
+          cd android
+          chmod +x ./gradlew
+          ./gradlew --no-daemon assembleDebug bundleRelease
+
+      - name: 10) 업로드 키로 AAB 서명 (Secrets에 키를 넣은 경우에만)
+        if: ${{ env.ANDROID_KEYSTORE_BASE64 != '' }}
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/upload-keystore.jks
+          jarsigner -sigalg SHA256withRSA -digestalg SHA-256 \
+            -keystore android/upload-keystore.jks \
+            -storepass:env ANDROID_KEYSTORE_PASSWORD \
+            -keypass:env ANDROID_KEY_PASSWORD \
+            android/app/build/outputs/bundle/release/app-release.aab "$ANDROID_KEY_ALIAS"
+          jarsigner -verify android/app/build/outputs/bundle/release/app-release.aab
+          mkdir -p dist
+          cp android/app/build/outputs/bundle/release/app-release.aab dist/happya-kidsnews-release.aab
+          rm -f android/upload-keystore.jks
+          echo "서명된 AAB를 dist/happya-kidsnews-release.aab 로 만들었어요."
+
+      - name: 11) 결과물 정리
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/happya-kidsnews-debug.apk
+          if [ ! -f dist/happya-kidsnews-release.aab ]; then
+            cp android/app/build/outputs/bundle/release/app-release.aab dist/happya-kidsnews-release-UNSIGNED.aab
+            echo "::warning::서명 키 Secret이 없어 서명 전 AAB(UNSIGNED)만 만들어졌어요. 플레이 콘솔에 올리려면 PLAYSTORE_LAUNCH_GUIDE.md 의 '업로드 키 설정'을 따라 Secrets 4개를 넣어 주세요."
+          fi
+          ls -lh dist
+
+      - name: 12) 빌드 결과물을 Artifacts로 올리기
+        uses: actions/upload-artifact@v4
+        with:
+          name: happya-kidsnews-android-build
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: 13) 빌드 요약 남기기
+        if: always()
+        run: |
+          {
+            echo "## 해피에이 어린이신문 · Android 빌드 결과"
+            echo ""
+            echo "- **테스트용 APK**: \`happya-kidsnews-debug.apk\` — Artifacts에서 내려받아 안드로이드 폰에 설치해 볼 수 있어요."
+            if [ -f dist/happya-kidsnews-release.aab ]; then
+              echo "- **출시용 AAB**: \`happya-kidsnews-release.aab\` — 업로드 키로 서명됨. 플레이 콘솔 > 프로덕션 > 새 버전 만들기에 올리세요."
+            else
+              echo "- **출시용 AAB**: 서명 키 Secret이 없어 **서명 전(UNSIGNED)** 상태예요. 이 파일은 플레이 콘솔에 올릴 수 없어요."
+            fi
+            echo ""
+            echo "다음 단계는 \`PLAYSTORE_LAUNCH_GUIDE.md\`를 확인하세요."
+          } >> "$GITHUB_STEP_SUMMARY"
