@@ -1680,3 +1680,426 @@ button {
     font-size: 0.74rem;
   }
 }
+
+/* ==========================================================================
+   카드형 홈 (오늘의 신문 · 지난 호 아카이브 목록)
+   - 썸네일 그림(16:9, 그림을 자르지 않음) + 분야 배지 + 큰 제목 + 한 줄 요약
+   - 카드를 누르면 상세 화면이 열린다.
+   ========================================================================== */
+
+.issue--home .issue-banner {
+  margin-bottom: 4px;
+}
+
+.home-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 16px 2px 8px;
+  font-size: 1rem;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+  color: #2A2418;
+}
+
+.home-head .hh-ic {
+  font-size: 1.12rem;
+  line-height: 1;
+}
+
+.home-head .hh-count {
+  margin-left: auto;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--muted);
+  letter-spacing: 0;
+}
+
+.card-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.news-card {
+  --sec: #666;
+  --sec-tint: #F3F3F3;
+  display: flex;
+  align-items: stretch;
+  gap: 11px;
+  padding: 10px;
+  border-radius: 20px;
+  border: 1px solid #EFE2CA;
+  border-left: 5px solid var(--sec);
+  background: var(--card);
+  box-shadow: var(--shadow-soft);
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.08s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.news-card:hover,
+.news-card:focus-visible {
+  border-color: var(--sec);
+  box-shadow: 0 6px 16px rgba(94, 62, 18, 0.14);
+}
+
+.news-card:focus-visible {
+  outline: 3px solid var(--sec);
+  outline-offset: 2px;
+}
+
+.news-card:active {
+  transform: translateY(1px) scale(0.995);
+  background: var(--sec-tint);
+}
+
+.card-thumb {
+  position: relative;
+  flex: none;
+  align-self: center;
+  width: 128px;
+  aspect-ratio: 16 / 9;
+  border-radius: 13px;
+  overflow: hidden;
+  background: var(--sec-tint, #F5EBD8);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05);
+}
+
+.card-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* 사자성어 만화(1:1)처럼 16:9 칸과 비율이 다른 그림은 잘라 내지 않고 통째로 보여 준다. */
+.card-thumb--contain img {
+  object-fit: contain;
+  background: var(--sec-tint);
+}
+
+.card-thumb--ph {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  background-color: var(--sec-tint);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.85) 1.6px, transparent 1.7px);
+  background-size: 13px 13px;
+  border: 2px dashed var(--sec);
+}
+
+.card-thumb--ph .ph-emoji {
+  font-size: 1.6rem;
+  line-height: 1.1;
+}
+
+.card-thumb--ph .ph-sec {
+  font-size: 0.68rem;
+  font-weight: 900;
+  color: var(--sec);
+  line-height: 1.3;
+}
+
+.card-thumb--quiz {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  background-color: var(--yellow);
+  background-image:
+    radial-gradient(circle at 8px 8px, rgba(255, 255, 255, 0.75) 2px, transparent 2.4px);
+  background-size: 16px 16px;
+  border: 2px solid var(--yellow-line);
+}
+
+.card-thumb--quiz .quiz-mark {
+  font-size: 1.55rem;
+  line-height: 1.05;
+}
+
+.card-thumb--quiz .quiz-word {
+  font-size: 0.66rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  color: #8A5A00;
+  line-height: 1.3;
+}
+
+.card-go {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: rgba(255, 253, 247, 0.94);
+  color: var(--sec, #333);
+  font-size: 0.98rem;
+  font-weight: 900;
+  line-height: 1;
+  box-shadow: 0 1px 4px rgba(30, 42, 58, 0.24);
+}
+
+.card-body {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding: 1px 2px 1px 0;
+}
+
+.card-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px 6px;
+  min-width: 0;
+}
+
+.card-badge {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--sec);
+  color: #FFFFFF;
+  font-size: 0.66rem;
+  font-weight: 900;
+  letter-spacing: 0.01em;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.card-kicker {
+  min-width: 0;
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1.45;
+  color: var(--sec);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  font-size: 1rem;
+  font-weight: 900;
+  line-height: 1.36;
+  letter-spacing: -0.02em;
+  color: #172234;
+}
+
+.card-line {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- 상세 화면 ---------- */
+
+.detail-view {
+  animation: fade-in 0.2s ease;
+}
+
+.detail-topbar {
+  position: sticky;
+  top: var(--toolbar-h, 54px);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin: -4px -16px 12px;
+  padding: 8px 16px;
+  background: rgba(255, 248, 234, 0.95);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--rule);
+}
+
+.back-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 14px 7px 11px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 1.5px solid #DCCBAE;
+  box-shadow: var(--shadow-soft);
+  color: #2A3446;
+  font-size: 0.86rem;
+  font-weight: 900;
+  line-height: 1.35;
+  text-decoration: none;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.back-pill:hover,
+.back-pill:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent-deep);
+}
+
+.back-pill:active {
+  transform: translateY(1px);
+}
+
+.back-arrow {
+  color: var(--accent-deep);
+  font-weight: 900;
+  line-height: 1;
+}
+
+.detail-issue-chip {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.detail-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 8px 0 4px;
+}
+
+.next-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 15px 14px 16px;
+  border-radius: 20px;
+  background: var(--ink);
+  color: #FFFFFF;
+  text-decoration: none;
+  box-shadow: var(--shadow);
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.08s ease, background 0.15s ease;
+}
+
+.next-link:hover,
+.next-link:focus-visible {
+  background: #26364B;
+}
+
+.next-link:active {
+  transform: translateY(1px);
+}
+
+.next-text {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.next-eyebrow {
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #FFD9A8;
+  line-height: 1.4;
+}
+
+.next-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 1rem;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+  color: #FFFFFF;
+}
+
+.next-go {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.01rem;
+  height: 2.01rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 1rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.list-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 11px 16px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 1.5px solid #DCCBAE;
+  box-shadow: var(--shadow-soft);
+  color: #2A3446;
+  font-size: 0.9rem;
+  font-weight: 900;
+  line-height: 1.4;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.list-link:hover,
+.list-link:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent-deep);
+}
+
+.list-link:active {
+  transform: translateY(1px);
+}
+
+@media (min-width: 640px) {
+  .detail-topbar {
+    margin-left: -22px;
+    margin-right: -22px;
+    padding-left: 22px;
+    padding-right: 22px;
+  }
+
+  .card-thumb {
+    width: 150px;
+  }
+}
+
+@media (max-width: 380px) {
+  .card-thumb {
+    width: 112px;
+  }
+
+  .news-card {
+    gap: 9px;
+    padding: 9px;
+  }
+}
