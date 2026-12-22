@@ -1,0 +1,18 @@
+# npm
+node_modules/
+npm-debug.log*
+
+# GitHub Actions가 매번 새로 만드는 Android 네이티브 프로젝트 (직접 꾸미기 시작하면 이 줄을 지우세요)
+android/
+
+# 빌드 결과물
+dist/
+*.aab
+*.apk
+*.jks
+*.keystore
+
+# 임시 파일 · 운영체제 파일
+.tmp/
+.DS_Store
+Thumbs.db

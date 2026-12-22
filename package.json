@@ -1,0 +1,27 @@
+{
+  "name": "happya-kids-news",
+  "version": "1.0.0",
+  "private": true,
+  "description": "해피에이 어린이신문 — 매일 아침 초등 3~5학년 눈높이로 과학·문화·사회·경제 소식을 전하는 어린이 신문 (PWA + Capacitor Android)",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "serve": "python3 -m http.server 5173 --directory www",
+    "cap:add:android": "npx cap add android",
+    "cap:sync": "npx cap sync android",
+    "cap:open:android": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0"
+  },
+  "happya": {
+    "androidVersionCode": 1,
+    "androidVersionName": "1.0.0"
+  }
+}

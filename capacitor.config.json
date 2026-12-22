@@ -1,0 +1,12 @@
+{
+  "appId": "com.happya.kidsnews",
+  "appName": "해피에이 어린이신문",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#FFF8EA",
+    "allowMixedContent": false
+  }
+}
