@@ -24,7 +24,7 @@
 | 층 | 내용 |
 |---|---|
 | 화면 (`www/`) | HTML·CSS·JS 정적 파일. 인터넷 서버 없이 기기 안에서 동작. 오늘의 신문 · 지난 호 아카이브 · 퀴즈 토글 · 글자 크기(보통/크게) · PWA 오프라인 캐시 |
-| 안드로이드 껍데기 | **Capacitor 9** — `www/`를 그대로 안드로이드 WebView 앱으로 감쌉니다. `appId: com.happya.kidsnews`, `appName: 해피에이 어린이신문` |
+| 안드로이드 껍데기 | **Capacitor 9** — `www/`를 그대로 안드로이드 WebView 앱으로 감쌉니다. `appId: new_new.com`, `appName: 어린이신문 뉴뉴` |
 | 자동 빌드 | GitHub Actions(`.github/workflows/build-android.yml`)가 푸시할 때마다 **테스트용 APK + 출시용 AAB**를 만듭니다 |
 | 무료 호스팅 | GitHub Pages(`deploy-pages.yml`)가 `www/`를 `https://<아이디>.github.io/<저장소>/`에 올립니다 (PWA 설치·개인정보처리방침 URL용) |
 
@@ -358,7 +358,7 @@ https://play.google.com/console → **앱 만들기**.
 | 앱 아이콘·제호·색·글자 크기 | `www/styles.css`, `www/images/icon-*.png` |
 | 기사·퀴즈·만화·책 내용 | `www/data/issues.json` |
 | 개인정보처리방침 문구 | `www/privacy.html` |
-| 앱 ID·앱 이름 | `capacitor.config.json` (`appId: com.happya.kidsnews`, `appName`) — **출시 후 appId는 바꿀 수 없어요!** |
+| 앱 ID·앱 이름 | `capacitor.config.json` (`appId: new_new.com`, `appName`) — **출시 후 appId는 바꿀 수 없어요!** |
 | 앱 버전 | `package.json`의 `happya` |
 | 안드로이드 런처 아이콘 | `android-assets/res/` (빌드 때 자동으로 프로젝트에 복사됨) |
 
@@ -390,7 +390,7 @@ Pages 배포(`Actions → Deploy PWA to GitHub Pages`)가 성공했는지, 주�
 **Q. 테스트 중에 삭제한 사람이 생겼어요.**
 12명 아래로 떨어지면 조건을 다시 채워야 해요. 그래서 13~16명을 모으라고 말씀드립니다. 남은 테스터에게 14일이 지날 때까지 앱을 지우지 말아 달라고 부탁하세요.
 
-**Q. 앱 이름이나 앱 ID(`com.happya.kidsnews`)를 바꾸고 싶어요.**
+**Q. 앱 이름이나 앱 ID(`new_new.com`)를 바꾸고 싶어요.**
 앱 ID는 플레이 스토어에 한 번 올리면 절대 바꿀 수 없습니다. 출시 전에 `capacitor.config.json`에서 정하세요. 앱 이름은 스토어 등록정보에서 바꿀 수 있어요.
 
 ---

@@ -35,7 +35,7 @@ happy-a-newspaper-app/
 │   ├── build-android.yml        Capacitor Android AAB/APK 자동 빌드
 │   └── deploy-pages.yml         PWA를 GitHub Pages에 무료 배포
 ├── package.json                 Capacitor 9 의존성 · 앱 버전(happya)
-├── capacitor.config.json        appId com.happya.kidsnews · appName 해피에이 어린이신문
+├── capacitor.config.json        appId new_new.com · appName 어린이신문 뉴뉴
 └── PLAYSTORE_LAUNCH_GUIDE.md    출시 체크리스트 (초보자용)
 ```
 
