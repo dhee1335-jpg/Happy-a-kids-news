@@ -5,7 +5,7 @@
  * - 외부 원문 링크(다른 도메인)는 건드리지 않는다.
  * - 기사를 새로 발행해 www 폴더를 바꿀 때는 CACHE_VERSION 을 올려 주면 옛 캐시가 지워진다.
  */
-var CACHE_VERSION = 'happya-kids-news-2026-12-25-contact2';
+var CACHE_VERSION = 'happya-kids-news-2026-12-26';
 
 var PRECACHE_URLS = [
   './',
@@ -21,12 +21,12 @@ var PRECACHE_URLS = [
   './images/icon-maskable-512.png',
   './images/apple-touch-icon.png',
   './images/favicon-48.png',
-  './images/2026-12-25-science.png',
-  './images/2026-12-25-culture.png',
-  './images/2026-12-25-society.png',
-  './images/2026-12-25-economy.png',
-  './images/2026-12-25-comic.png',
-  './images/2026-12-25-book.png'
+  './images/2026-12-26-science.png',
+  './images/2026-12-26-culture.png',
+  './images/2026-12-26-society.png',
+  './images/2026-12-26-economy.png',
+  './images/2026-12-26-comic.png',
+  './images/2026-12-26-book.png'
 ];
 
 self.addEventListener('install', function (event) {
