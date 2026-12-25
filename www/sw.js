@@ -5,7 +5,7 @@
  * - 외부 원문 링크(다른 도메인)는 건드리지 않는다.
  * - 기사를 새로 발행해 www 폴더를 바꿀 때는 CACHE_VERSION 을 올려 주면 옛 캐시가 지워진다.
  */
-var CACHE_VERSION = 'happya-kids-news-2026-12-25';
+var CACHE_VERSION = 'happya-kids-news-2026-12-25-contact';
 
 var PRECACHE_URLS = [
   './',
@@ -14,6 +14,7 @@ var PRECACHE_URLS = [
   './app.js',
   './manifest.json',
   './privacy.html',
+  './contact.html',
   './data/issues.json',
   './images/icon-192.png',
   './images/icon-512.png',

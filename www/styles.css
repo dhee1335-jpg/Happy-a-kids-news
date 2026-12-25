@@ -1465,6 +1465,115 @@ button {
   color: var(--muted);
 }
 
+/* ---------- 문의하기 문서 · 바닥글 연락처 ---------- */
+
+.doc-back--light {
+  background: #FFFFFF;
+  color: #3A4252;
+  border: 1.5px solid #DCCBAE;
+  margin-left: 8px;
+}
+
+.contact-card {
+  margin: 8px 0 12px;
+  padding: 16px 16px 14px;
+  border-radius: var(--radius-md);
+  background: #FFF1E6;
+  border: 2px solid var(--accent);
+  text-align: center;
+}
+
+.contact-label {
+  margin: 0 0 4px !important;
+  font-size: 0.8rem !important;
+  font-weight: 800;
+  color: var(--accent-deep);
+  letter-spacing: 0.02em;
+}
+
+.doc-section .contact-email {
+  margin: 0 0 4px;
+  font-size: 1.28rem;
+  font-weight: 900;
+  line-height: 1.35;
+  word-break: break-all;
+}
+
+.contact-email a {
+  color: #1B2638;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.doc-section .contact-hint {
+  margin: 0;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.doc-section .contact-facts {
+  margin: 8px 0 8px;
+}
+
+.contact-facts a {
+  color: var(--accent-deep);
+  word-break: break-all;
+}
+
+.doc-section .contact-note {
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  background: #F4F6FB;
+  border: 1px solid #DCE3F0;
+  font-size: 0.84rem;
+  color: #4A5568;
+}
+
+.footer-contact {
+  margin: 14px auto 0;
+  max-width: 520px;
+  padding: 12px 14px 10px;
+  border-radius: var(--radius-md);
+  background: #FFFFFF;
+  border: 1.5px solid #E6D8BD;
+  text-align: center;
+}
+
+.site-footer .footer-contact-title {
+  margin: 0 0 3px;
+  font-size: 0.9rem;
+  font-weight: 900;
+  color: #1B2638;
+  letter-spacing: -0.01em;
+}
+
+.site-footer .footer-contact-desc {
+  margin: 0 0 4px;
+  font-size: 0.76rem;
+  color: #6B7280;
+}
+
+.site-footer .footer-contact-email {
+  margin: 0 0 2px;
+  font-size: 1rem;
+  font-weight: 900;
+  word-break: break-all;
+}
+
+.footer-contact-email a {
+  color: var(--accent-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.site-footer .footer-contact-info {
+  margin: 0;
+  font-size: 0.72rem;
+  color: #857B6B;
+}
+
 /* ---------- 넓은 화면 ---------- */
 
 @media (min-width: 640px) {
